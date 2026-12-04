@@ -8,41 +8,16 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Command;
 
-use \Mockery as m;
-use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Bundle\FrameworkBundle\Console\Application;
-
 use Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * InstallCommandTest
- *
- * @category   Test
- * @package    BraincraftedBootstrapBundle
- * @subpackage Command
- * @author     Florian Eckerstorfer <florian@eckerstorfer.co>
- * @copyright  2012-2013 Florian Eckerstorfer
- * @license    http://opensource.org/licenses/MIT The MIT License
- * @link       http://bootstrap.braincrafted.com BraincraftedBootstrapBundle
- * @group      unit
- */
-class InstallCommandTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class InstallCommandTest extends TestCase
 {
-    public function setUp()
-    {
-        $this->container = m::mock('Symfony\Component\DependencyInjection\ContainerInterface');
-        $this->container->shouldReceive('hasParameter')->andReturn(false);
-
-        $this->kernel = m::mock('Symfony\Component\HttpKernel\KernelInterface');
-        $this->kernel->shouldReceive('getName')->andReturn('app');
-        $this->kernel->shouldReceive('getEnvironment')->andReturn('prod');
-        $this->kernel->shouldReceive('isDebug')->andReturn(false);
-        $this->kernel->shouldReceive('getContainer')->andReturn($this->container);
-        $this->kernel->shouldReceive('boot');
-        $this->kernel->shouldReceive('getBundles')->andReturn(array());
-    }
-
-    public function tearDown()
+    protected function tearDown(): void
     {
         $file = sprintf('%s/fixtures/web/fonts/font1.txt', __DIR__);
         if (true === file_exists($file)) {
@@ -50,155 +25,73 @@ class InstallCommandTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::execute()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getSrcDir()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getDestDir()
-     */
-    public function testExecute()
+    public function testExecute(): void
     {
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.assets_dir')
-            ->andReturn(__DIR__.'/fixtures/vendor/twbs/bootstrap');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.icon_prefix')
-            ->andReturn('glyphicon');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.css_preprocessor')
-            ->andReturn('');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.fonts_dir')
-            ->andReturn(__DIR__.'/fixtures/web/fonts');
+        $commandTester = $this->createCommandTester(
+            iconPrefix: 'glyphicon',
+            assetsDir: __DIR__.'/fixtures/vendor/twbs/bootstrap',
+        );
+        $commandTester->execute([]);
 
-        $this->container->shouldReceive('has');
-
-        // mock the Kernel or create one depending on your needs
-        $application = new Application($this->kernel);
-        $application->add(new InstallCommand());
-
-        $command = $application->find('braincrafted:bootstrap:install');
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(array('command' => $command->getName()));
-
-        $this->assertRegExp('/Copied icon fonts/', $commandTester->getDisplay());
+        $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
+        $this->assertMatchesRegularExpression('/Copied icon fonts/', $commandTester->getDisplay());
+        $this->assertFileExists(__DIR__.'/fixtures/web/fonts/font1.txt');
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::execute()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getSrcDir()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getDestDir()
-     */
-    public function testExecuteFontAwesome()
+    public function testExecuteFontAwesome(): void
     {
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.fonts_dir')
-            ->andReturn(__DIR__.'/fixtures/web/fonts');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.icon_prefix')
-            ->andReturn('fa');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.fontawesome_dir')
-            ->andReturn(__DIR__.'/fixtures/vendor/twbs/bootstrap');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.css_preprocessor')
-            ->andReturn('');
+        $commandTester = $this->createCommandTester(
+            iconPrefix: 'fa',
+            fontawesomeDir: __DIR__.'/fixtures/vendor/twbs/bootstrap',
+        );
+        $commandTester->execute([]);
 
-        $this->container->shouldReceive('has');
-
-        // mock the Kernel or create one depending on your needs
-        $application = new Application($this->kernel);
-        $application->add(new InstallCommand());
-
-        $command = $application->find('braincrafted:bootstrap:install');
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(array('command' => $command->getName()));
-
-        $this->assertRegExp('/Copied icon fonts/', $commandTester->getDisplay());
+        $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
+        $this->assertMatchesRegularExpression('/Copied icon fonts/', $commandTester->getDisplay());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::execute()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getSrcDir()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getDestDir()
-     */
-    public function testExecuteSrcNotExists()
+    public function testExecuteSrcNotExists(): void
     {
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.assets_dir')
-            ->andReturn(__DIR__.'/invalid');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.fonts_dir')
-            ->andReturn(__DIR__.'/fixtures/web/fonts');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.icon_prefix')
-            ->andReturn('glyphicon');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.css_preprocessor')
-            ->andReturn('');
+        $commandTester = $this->createCommandTester(
+            iconPrefix: 'glyphicon',
+            assetsDir: __DIR__.'/invalid',
+        );
+        $commandTester->execute([]);
 
-        $this->container->shouldReceive('has');
-
-        // mock the Kernel or create one depending on your needs
-        $application = new Application($this->kernel);
-        $application->add(new InstallCommand());
-
-        $command = $application->find('braincrafted:bootstrap:install');
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(array('command' => $command->getName()));
-
-        $this->assertRegExp('/does not exist/', $commandTester->getDisplay());
+        $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
+        $this->assertMatchesRegularExpression('/does not exist/', $commandTester->getDisplay());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::execute()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getSrcDir()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand::getDestDir()
-     */
-    public function testExecuteInvalidDestDirectory()
+    public function testExecuteInvalidDestDirectory(): void
     {
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.fonts_dir')
-            ->andReturn('/../fonts');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.icon_prefix')
-            ->andReturn('glyphicon');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.css_preprocessor')
-            ->andReturn('');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.assets_dir')
-            ->andReturn('');
-        $this->container
-            ->shouldReceive('getParameter')
-            ->with('braincrafted_bootstrap.fontawesome_dir')
-            ->andReturn('');
+        $commandTester = $this->createCommandTester(
+            iconPrefix: 'glyphicon',
+            fontsDir: '/../fonts',
+        );
+        $commandTester->execute([]);
 
-        $this->container->shouldReceive('has');
+        $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
+        $this->assertMatchesRegularExpression('/Could not create directory/', $commandTester->getDisplay());
+    }
 
-        // mock the Kernel or create one depending on your needs
-        $application = new Application($this->kernel);
-        $application->add(new InstallCommand());
+    public function testCommandName(): void
+    {
+        $this->assertSame('braincrafted:bootstrap:install', (new InstallCommand('glyphicon', '', '', '', ''))->getName());
+    }
 
-        $command = $application->find('braincrafted:bootstrap:install');
-        $commandTester = new CommandTester($command);
-        $commandTester->execute(array('command' => $command->getName()));
-
-        $this->assertRegExp('/Could not create directory/', $commandTester->getDisplay());
+    private function createCommandTester(
+        string $iconPrefix,
+        string $fontawesomeDir = '',
+        string $assetsDir = '',
+        string $cssPreprocessor = '',
+        ?string $fontsDir = null,
+    ): CommandTester {
+        return new CommandTester(new InstallCommand(
+            $iconPrefix,
+            $fontawesomeDir,
+            $assetsDir,
+            $cssPreprocessor,
+            $fontsDir ?? __DIR__.'/fixtures/web/fonts',
+        ));
     }
 }

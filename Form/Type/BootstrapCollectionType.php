@@ -7,14 +7,12 @@
 namespace Braincrafted\Bundle\BootstrapBundle\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
 
 /**
  * BootstrapCollectionType
@@ -70,7 +68,7 @@ class BootstrapCollectionType extends AbstractType
             // @codeCoverageIgnoreEnd
         };
 
-        $defaults =  array(
+        $resolver->setDefaults([
             'allow_add'          => false,
             'allow_delete'       => false,
             'prototype'          => true,
@@ -81,20 +79,19 @@ class BootstrapCollectionType extends AbstractType
             'delete_button_class'=> 'btn btn-danger btn-sm',
             'sub_widget_col'     => 10,
             'button_col'         => 2,
-            'options'            => array(),
-        );
-
-
-        if (Kernel::VERSION_ID>=20800) {
-            $defaults['entry_type'] = 'Symfony\Component\Form\Extension\Core\Type\TextType';
-        } else {
-            // map old class to new one using LegacyFormHelper
-            $defaults['type'] = LegacyFormHelper::getType('text');
-        }
-
-        $resolver->setDefaults($defaults);
+            'options'            => [],
+            'entry_type'         => TextType::class,
+        ]);
 
         $resolver->setNormalizer('options', $optionsNormalizer);
+
+        // "options" has been ignored since Symfony 3.0 replaced it with "entry_options" in CollectionType.
+        $resolver->setDeprecated(
+            'options',
+            'yoopies/bootstrap-bundle',
+            '3.0',
+            'The option "%name%" of the "bootstrap_collection" form type has no effect and is deprecated, use "entry_options" instead.'
+        );
     }
 
     /**
@@ -102,8 +99,7 @@ class BootstrapCollectionType extends AbstractType
      */
     public function getParent(): ?string
     {
-        // map old class to new one using LegacyFormHelper
-        return LegacyFormHelper::getType('collection');
+        return CollectionType::class;
     }
 
     /**

@@ -1,15 +1,17 @@
-A fork of [BraincraftedBootstrapBundle](http://bootstrap.braincrafted.com) to make it compatible with Symfony 4, 5, and 6
+A fork of [BraincraftedBootstrapBundle](http://bootstrap.braincrafted.com) to make it compatible with Symfony 6.4, 7 and 8
 =================
+
+Requirements: PHP 8.4+ and Symfony 6.4+.
 
 Installation
 ------------
 
-First you need to add `shaygan/bootstrap-bundle` to `composer.json`:
+First you need to add `yoopies/bootstrap-bundle` to `composer.json`:
 
 ```json
 {
    "require": {
-        "shaygan/bootstrap-bundle": "dev-master"
+        "yoopies/bootstrap-bundle": "dev-master"
     }
 }
 ```

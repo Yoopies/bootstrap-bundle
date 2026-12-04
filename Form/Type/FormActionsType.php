@@ -54,10 +54,8 @@ class FormActionsType extends AbstractType
      * @param string               $name
      * @param array                $config
      *
-     * @throws \InvalidArgumentException
-     * @return ButtonBuilder
      */
-    protected function addButton($builder, $name, $config)
+    protected function addButton(FormBuilderInterface $builder, string $name, array $config): void
     {
         $options = (isset($config['options']))? $config['options'] : array();
         $builder->add($name, $config['type'], $options);
@@ -70,7 +68,7 @@ class FormActionsType extends AbstractType
      *
      * @throws \InvalidArgumentException
      */
-    protected function validateButton(FormInterface $field)
+    protected function validateButton(FormInterface $field): void
     {
         if (!$field instanceof Button) {
             throw new \InvalidArgumentException("Children of FormActionsType must be instances of the Button class");

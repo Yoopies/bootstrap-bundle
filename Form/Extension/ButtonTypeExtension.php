@@ -8,8 +8,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\FormInterface;
 
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
-
 /**
  * FormControlStaticType
  *
@@ -40,16 +38,6 @@ class ButtonTypeExtension extends AbstractTypeExtension
     {
         $resolver->setDefined(array('button_class', 'as_link'));
     }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getExtendedType()
-    {
-        // map old class to new one using LegacyFormHelper
-        return LegacyFormHelper::getType('button');
-    }
-
 
     public static function getExtendedTypes(): iterable
     {

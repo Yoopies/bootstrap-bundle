@@ -2,19 +2,22 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Util;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\Util\PathUtil;
 
 /**
  * PathUtilTest
- *
- * @group unit
  */
-class PathUtilTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class PathUtilTest extends TestCase
 {
     /** @var PathUtil */
     private $util;
 
-    public function setUp()
+    protected function setUp(): void
     {
         $this->util = new PathUtil;
     }
@@ -24,9 +27,8 @@ class PathUtilTest extends \PHPUnit\Framework\TestCase
      * @param $from     string
      * @param $to       string
      *
-     * @covers Braincrafted\Bundle\BootstrapBundle\Util\PathUtil::getRelativePath()
-     * @dataProvider relativePathProvider
      */
+    #[DataProvider('relativePathProvider')]
     public function testGetRelativePath($expected, $from, $to)
     {
         $this->assertEquals($expected, $this->util->getRelativePath($from, $to));
@@ -35,7 +37,7 @@ class PathUtilTest extends \PHPUnit\Framework\TestCase
     /**
      * @return array
      */
-    public function relativePathProvider()
+    public static function relativePathProvider(): array
     {
         return array(
             array('', '/var/user', '/var/user'),

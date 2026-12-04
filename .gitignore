@@ -6,3 +6,4 @@
 *.sublime-project
 *.sublime-workspace
 /.idea/
+/.phpunit.cache/

@@ -7,6 +7,9 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Twig;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension;
 
 /**
@@ -24,29 +27,20 @@ use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension;
  * @copyright  2012-2013 Florian Eckerstorfer
  * @license    http://opensource.org/licenses/MIT The MIT License
  * @link       http://bootstrap.braincrafted.com Bootstrap for Symfony2
- * @group      unit
  */
-class BootstrapIconExtensionTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class BootstrapIconExtensionTest extends TestCase
 {
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::getFilters()
-     */
     public function testGetFilters()
     {
         $this->assertCount(1, $this->getIconExtension()->getFilters());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::getFunctions()
-     */
     public function testGetFunctions()
     {
         $this->assertCount(1, $this->getIconExtension()->getFunctions());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::iconFunction
-     */
     public function testIconFilter()
     {
         $this->assertEquals(
@@ -61,9 +55,6 @@ class BootstrapIconExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::iconFunction
-     */
     public function testIconFilterWithDifferntPrefix()
     {
         $this->assertEquals(
@@ -78,9 +69,6 @@ class BootstrapIconExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::parseIconsFilter
-     */
     public function testParseIconsFilter()
     {
         $this->assertEquals(
@@ -96,9 +84,6 @@ class BootstrapIconExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::parseIconsFilter
-     */
     public function testParseIconsFilterWithDifferntPrefix()
     {
         $this->assertEquals(
@@ -112,14 +97,6 @@ class BootstrapIconExtensionTest extends \PHPUnit\Framework\TestCase
             $this->getIconExtension('default')->parseIconsFilter('.fa-heart foobar'),
             '->parseIconsFilter() uses the iconPrefix passed into the IconExtension constructor.'
         );
-    }
-
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension::getName()
-     */
-    public function testGetName()
-    {
-        $this->assertEquals('braincrafted_bootstrap_icon', $this->getIconExtension()->getName());
     }
 
     private function getIconExtension($iconPrefix = null)

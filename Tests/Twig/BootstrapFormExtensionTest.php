@@ -7,6 +7,9 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Twig;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension;
 
 /**
@@ -24,9 +27,9 @@ use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension;
  * @copyright  2012-2013 Florian Eckerstorfer
  * @license    http://opensource.org/licenses/MIT The MIT License
  * @link       http://bootstrap.braincrafted.com Bootstrap for Symfony2
- * @group      unit
  */
-class BootstrapFormExtensionTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class BootstrapFormExtensionTest extends TestCase
 {
     /** @var BootstrapFormExtension */
     private $extension;
@@ -34,73 +37,46 @@ class BootstrapFormExtensionTest extends \PHPUnit\Framework\TestCase
     /**
      * Set up
      */
-    public function setUp()
+    protected function setUp(): void
     {
         $this->extension = new BootstrapFormExtension();
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getFunctions()
-     */
     public function testGetFunctions()
     {
         $this->assertCount(16, $this->extension->getFunctions());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::setStyle()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getStyle()
-     */
     public function testSetStyleGetStyle()
     {
         $this->extension->setStyle('inline');
         $this->assertEquals('inline', $this->extension->getStyle());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::setColSize()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getColSize()
-     */
     public function testSetColSizeGetColSize()
     {
         $this->extension->setColSize('sm');
         $this->assertEquals('sm', $this->extension->getColSize());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::setWidgetCol()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getWidgetCol()
-     */
     public function testSetWidgetColGetWidgetCol()
     {
         $this->extension->setWidgetCol(5);
         $this->assertEquals(5, $this->extension->getWidgetCol());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::setLabelCol()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getLabelCol()
-     */
     public function testSetLabelColGetLabelCol()
     {
         $this->extension->setLabelCol(4);
         $this->assertEquals(4, $this->extension->getLabelCol());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::setSimpleCol()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getSimpleCol()
-     */
     public function testSetSimpleColGetSimpleCol()
     {
         $this->extension->setSimpleCol(8);
         $this->assertEquals(8, $this->extension->getSimpleCol());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::backupFormSettings()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::restoreFormSettings()
-     */
     public function testBackupFormSettingsRestoreFormSettings()
     {
         $this->extension->setStyle('horizontal');
@@ -127,13 +103,5 @@ class BootstrapFormExtensionTest extends \PHPUnit\Framework\TestCase
 
         // Nothing happens if we try to restore form settings but none exist
         $this->extension->restoreFormSettings();
-    }
-
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension::getName()
-     */
-    public function testGetName()
-    {
-        $this->assertEquals('braincrafted_bootstrap_form', $this->extension->getName());
     }
 }

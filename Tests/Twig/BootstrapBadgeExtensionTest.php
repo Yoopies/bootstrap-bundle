@@ -7,6 +7,9 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Twig;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapBadgeExtension;
 
 /**
@@ -24,9 +27,9 @@ use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapBadgeExtension;
  * @copyright  2012-2013 Florian Eckerstorfer
  * @license    http://opensource.org/licenses/MIT The MIT License
  * @link       http://bootstrap.braincrafted.com Bootstrap for Symfony2
- * @group      unit
  */
-class BootstrapBadgeExtensionTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class BootstrapBadgeExtensionTest extends TestCase
 {
     /** @var BootstrapBadgeExtension */
     private $extension;
@@ -34,22 +37,16 @@ class BootstrapBadgeExtensionTest extends \PHPUnit\Framework\TestCase
     /**
      * Set up
      */
-    public function setUp()
+    protected function setUp(): void
     {
         $this->extension = new BootstrapBadgeExtension();
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapBadgeExtension::getFunctions()
-     */
     public function testGetFunctions()
     {
         $this->assertCount(1, $this->extension->getFunctions());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapBadgeExtension::badgeFunction
-     */
     public function testBadgeFunction()
     {
         $this->assertEquals(
@@ -57,13 +54,5 @@ class BootstrapBadgeExtensionTest extends \PHPUnit\Framework\TestCase
             $this->extension->badgeFunction('Hello World'),
             '->badgeFunction() returns the HTML code for the given badge.'
         );
-    }
-
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapBadgeExtension::getName()
-     */
-    public function testGetName()
-    {
-        $this->assertEquals('braincrafted_bootstrap_badge', $this->extension->getName());
     }
 }

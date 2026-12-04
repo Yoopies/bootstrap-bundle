@@ -11,8 +11,6 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Form\FormInterface;
 
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
-
 /**
  * TypeSetterExtension
  *
@@ -30,16 +28,7 @@ class TypeSetterExtension extends AbstractTypeExtension
      */
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $view->vars['original_type'] = LegacyFormHelper::isLegacy() ? $form->getConfig()->getType()->getName() : $form->getConfig()->getType()->getBlockPrefix();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public function getExtendedType()
-    {
-        // map old class to new one using LegacyFormHelper
-        return LegacyFormHelper::getType('form');
+        $view->vars['original_type'] = $form->getConfig()->getType()->getBlockPrefix();
     }
 
     public static function getExtendedTypes(): iterable

@@ -1,28 +1,33 @@
 <?php
 
-
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Type;
+
+use PHPUnit\Framework\Attributes\Group;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
 
 use Braincrafted\Bundle\BootstrapBundle\Form\Type\FormActionsType;
 use Mockery as m;
 use Symfony\Component\Form\ButtonBuilder;
 use Symfony\Component\Form\FormBuilder;
 
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
+use Symfony\Component\Form\Extension\Core\Type\ButtonType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 
 /**
  * Class FormActionsTypeTest
- *
- * @group unit
  */
-class FormActionsTypeTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class FormActionsTypeTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
      * @var FormActionsType
      */
     protected $type;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->type = new FormActionsType();
@@ -32,20 +37,17 @@ class FormActionsTypeTest extends \PHPUnit\Framework\TestCase
     {
         $builder = m::mock('Symfony\Component\Form\FormBuilderInterface');
 
-        // map old class to new one using LegacyFormHelper
         $input = array(
             'buttons' => array(
-                'save' => array('type' => LegacyFormHelper::getType('submit'), 'options' => array('label' => 'button.save')),
-                'cancel' => array('type' => LegacyFormHelper::getType('button'), 'options' => array('label' => 'button.cancel')),
+                'save' => array('type' => SubmitType::class, 'options' => array('label' => 'button.save')),
+                'cancel' => array('type' => ButtonType::class, 'options' => array('label' => 'button.cancel')),
             )
         );
 
-
-        $buttonBuilder = new ButtonBuilder('name');
-        $builder->shouldReceive('add')
-            ->with(m::anyOf('save', 'cancel'), m::anyOf(LegacyFormHelper::getType('submit'), LegacyFormHelper::getType('button')), m::hasKey('label'))
+                $builder->shouldReceive('add')
+            ->with(m::anyOf('save', 'cancel'), m::anyOf(SubmitType::class, ButtonType::class), m::hasKey('label'))
             ->twice()
-            ->andReturn($buttonBuilder);
+            ->andReturnSelf();
 
         $this->type = new FormActionsType();
         $this->type->buildForm($builder, $input);
@@ -70,11 +72,10 @@ class FormActionsTypeTest extends \PHPUnit\Framework\TestCase
         $this->type->buildView($view, $form, $options);
     }
 
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testBuildViewWithBadField()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $view    = m::mock('Symfony\Component\Form\FormView');
         $form    = m::mock('Symfony\Component\Form\FormInterface');
         $button  = m::mock('Symfony\Component\Form\Button');
@@ -94,9 +95,6 @@ class FormActionsTypeTest extends \PHPUnit\Framework\TestCase
         $this->type->buildView($view, $form, $options);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\FormActionsType::configureOptions()
-     */
     public function testConfigureOptions()
     {
 
@@ -112,11 +110,8 @@ class FormActionsTypeTest extends \PHPUnit\Framework\TestCase
         $this->type->configureOptions($resolver);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\FormActionsType::getBlockPrefix()
-     */
     public function testGetBlockPrefix()
     {
-        $this->assertEquals('form_actions', $this->type->getName());
+        $this->assertEquals('form_actions', $this->type->getBlockPrefix());
     }
 }

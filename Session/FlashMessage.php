@@ -7,7 +7,9 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Session;
 
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 
 /**
  * FlashMessage
@@ -21,17 +23,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
  */
 class FlashMessage
 {
-    /** @var Session */
-    private $session;
-
-    /**
-     * Constructor.
-     *
-     * @param Session $session The session
-     */
-    public function __construct(Session $session)
+    public function __construct(private readonly RequestStack $requestStack)
     {
-        $this->session = $session;
     }
 
     /**
@@ -39,9 +32,9 @@ class FlashMessage
      *
      * @param string $message The message
      */
-    public function alert($message)
+    public function alert(string $message): void
     {
-        $this->session->getFlashBag()->add('alert', $message);
+        $this->getFlashBag()->add('alert', $message);
     }
 
     /**
@@ -49,7 +42,7 @@ class FlashMessage
      *
      * @param string $message The message
      */
-    public function error($message)
+    public function error(string $message): void
     {
         $this->danger($message);
     }
@@ -59,9 +52,9 @@ class FlashMessage
      *
      * @param string $message
      */
-    public function danger($message)
+    public function danger(string $message): void
     {
-        $this->session->getFlashBag()->add('danger', $message);
+        $this->getFlashBag()->add('danger', $message);
     }
 
     /**
@@ -69,9 +62,9 @@ class FlashMessage
      *
      * @param string $message The message
      */
-    public function info($message)
+    public function info(string $message): void
     {
-        $this->session->getFlashBag()->add('info', $message);
+        $this->getFlashBag()->add('info', $message);
     }
 
     /**
@@ -79,16 +72,27 @@ class FlashMessage
      *
      * @param string $message The message
      */
-    public function success($message)
+    public function success(string $message): void
     {
-        $this->session->getFlashBag()->add('success', $message);
+        $this->getFlashBag()->add('success', $message);
     }
 
     /**
      * Resets the flash bag.
      */
-    public function reset()
+    public function reset(): void
     {
-        $this->session->getFlashBag()->clear();
+        $this->getFlashBag()->clear();
+    }
+
+    private function getFlashBag(): FlashBagInterface
+    {
+        $session = $this->requestStack->getSession();
+
+        if (!$session instanceof FlashBagAwareSessionInterface) {
+            throw new \LogicException(sprintf('The session must implement "%s" to use flash messages.', FlashBagAwareSessionInterface::class));
+        }
+
+        return $session->getFlashBag();
     }
 }

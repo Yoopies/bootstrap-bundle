@@ -2,35 +2,41 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
 use \Mockery as m;
 
 use Braincrafted\Bundle\BootstrapBundle\Form\Type\BootstrapCollectionType;
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 
 /**
  * BootstrapCollectionTypeTest
- *
- * @group unit
  */
-class BootstrapCollectionTypeTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class BootstrapCollectionTypeTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /** @var BootstrapCollectionType */
     private $type;
 
-    public function setUp()
+    protected function setUp(): void
     {
         $this->type = new BootstrapCollectionType;
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\BootstrapCollectionType::buildView()
-     */
     public function testBuildView()
     {
-        $view = m::mock('Symfony\Component\Form\FormView');
+        $view = new FormView();
+        $prototypeView = new FormView();
 
         $prototype = m::mock('Symfony\Component\Form\FormInterface');
-        $prototype->shouldReceive('createView')->with($view);
+        $prototype->shouldReceive('createView')->with($view)->once()->andReturn($prototypeView);
 
         $config = m::mock('Symfony\Component\Form\FormConfigInterface');
         $config->shouldReceive('hasAttribute')->andReturn(true);
@@ -50,31 +56,42 @@ class BootstrapCollectionTypeTest extends \PHPUnit\Framework\TestCase
             'button_col'            => 2,
             'prototype_name'        => '___name___'
         ));
+
+        $this->assertSame($prototypeView, $view->vars['prototype']);
+        // "allow_delete" is false, so the button columns are added to the widget columns
+        $this->assertSame(4, $view->vars['sub_widget_col']);
+        $this->assertSame('___name___', $view->vars['prototype_name']);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\BootstrapCollectionType::configureOptions()
-     */
     public function testConfigureOptions()
     {
-        $resolver = m::mock('Symfony\Component\OptionsResolver\OptionsResolver');
-        $resolver->shouldReceive('setDefaults');
-        $resolver->shouldReceive('setNormalizer');
+        $resolver = new OptionsResolver();
 
         $this->type->configureOptions($resolver);
+        $options = $resolver->resolve();
+
+        $this->assertSame(TextType::class, $options['entry_type']);
+        $this->assertSame(['block_name' => 'entry'], $options['options']);
+        $this->assertSame('__name__', $options['prototype_name']);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\BootstrapCollectionType::getParent()
-     */
+    public function testOptionsOptionIsDeprecatedWhenPassed(): void
+    {
+        $resolver = new OptionsResolver();
+        $this->type->configureOptions($resolver);
+
+        $this->expectUserDeprecationMessage(
+            'Since yoopies/bootstrap-bundle 3.0: The option "options" of the "bootstrap_collection" form type has no effect and is deprecated, use "entry_options" instead.'
+        );
+
+        $resolver->resolve(['options' => ['label' => false]]);
+    }
+
     public function testGetParent()
     {
-        $this->assertEquals(LegacyFormHelper::getType('collection'), $this->type->getParent());
+        $this->assertEquals(CollectionType::class, $this->type->getParent());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\BootstrapCollectionType::getBlockPrefix()
-     */
     public function testGetBlockPrefix()
     {
         $this->assertEquals('bootstrap_collection', $this->type->getBlockPrefix());

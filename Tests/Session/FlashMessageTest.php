@@ -2,17 +2,25 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Session;
 
+use PHPUnit\Framework\Attributes\Group;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
+
 use \Mockery as m;
 
 use Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
  * FlashMessageTest
- *
- * @group unit
  */
-class FlashMessageTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class FlashMessageTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /** @var \Symfony\Component\HttpFoundation\Session\Session|\Mockery\MockInterface */
     private $session;
 
@@ -22,7 +30,7 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
     /** @var FlashMessage */
     private $flash;
 
-    public function setUp()
+    protected function setUp(): void
     {
         $this->flashBag = m::mock('Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface');
         $this->session = m::mock('Symfony\Component\HttpFoundation\Session\Session');
@@ -32,14 +40,12 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
             ->atLeast()->once()
             ->andReturn($this->flashBag);
 
-        $this->flash = new FlashMessage($this->session);
+        $this->flash = new FlashMessage($this->createRequestStack($this->session));
     }
 
     /**
      * Tests the alert() method.
      *
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::__construct()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::alert()
      */
     public function testAlert()
     {
@@ -54,8 +60,6 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
     /**
      * Tests the error() method.
      *
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::__construct()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::error()
      */
     public function testError()
     {
@@ -70,8 +74,6 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
     /**
      * Tests the danger() method.
      *
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::__construct()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::danger()
      */
     public function testDanger()
     {
@@ -86,8 +88,6 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
     /**
      * Tests the info() method.
      *
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::__construct()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::info()
      */
     public function testInfo()
     {
@@ -102,8 +102,6 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
     /**
      * Tests the success() method.
      *
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::__construct()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage::success()
      */
     public function testSuccess()
     {
@@ -113,5 +111,35 @@ class FlashMessageTest extends \PHPUnit\Framework\TestCase
             ->once();
 
         $this->flash->success('Foobar Success');
+    }
+
+    public function testReset(): void
+    {
+        $this->flashBag->shouldReceive('clear')->once();
+
+        $this->flash->reset();
+    }
+
+    public function testThrowsWhenSessionHasNoFlashBag(): void
+    {
+        $this->session->shouldReceive('getFlashBag')->byDefault();
+        $this->session->getFlashBag();
+
+        $flash = new FlashMessage($this->createRequestStack(m::mock(SessionInterface::class)));
+
+        $this->expectException(\LogicException::class);
+
+        $flash->info('Foobar Info');
+    }
+
+    private function createRequestStack(SessionInterface $session): RequestStack
+    {
+        $request = new Request();
+        $request->setSession($session);
+
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+
+        return $requestStack;
     }
 }

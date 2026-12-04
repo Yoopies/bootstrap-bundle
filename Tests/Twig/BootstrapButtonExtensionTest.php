@@ -8,6 +8,9 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Twig;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension;
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension;
 
@@ -26,9 +29,9 @@ use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension;
  * @copyright  2012-2013 Florian Eckerstorfer
  * @license    http://opensource.org/licenses/MIT The MIT License
  * @link       http://bootstrap.braincrafted.com Bootstrap for Symfony2
- * @group      unit
  */
-class BootstrapButtonExtensionTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class BootstrapButtonExtensionTest extends TestCase
 {
     /** @var BootstrapButtonExtension */
     private $extension;
@@ -36,23 +39,17 @@ class BootstrapButtonExtensionTest extends \PHPUnit\Framework\TestCase
     /**
      * Set up
      */
-    public function setUp()
+    protected function setUp(): void
     {
         $iconExtension = new BootstrapIconExtension('fa', 'i');
         $this->extension = new BootstrapButtonExtension($iconExtension);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension::getFunctions()
-     */
     public function testGetFunctions()
     {
         $this->assertCount(2, $this->extension->getFunctions());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension::buttonFunction
-     */
     public function testButtonFunctionWithDefaults()
     {
         $this->assertEquals(
@@ -62,9 +59,6 @@ class BootstrapButtonExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension::buttonFunction
-     */
     public function testButtonFunctionWithOptions()
     {
         $options = array(
@@ -88,9 +82,6 @@ class BootstrapButtonExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension::buttonLinkFunction
-     */
     public function testButtonLinkFunctionWithDefaults()
     {
         $this->assertEquals(
@@ -100,9 +91,6 @@ class BootstrapButtonExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension::buttonLinkFunction
-     */
     public function testButtonLinkFunctionWithOptions()
     {
         $options = array(
@@ -124,13 +112,5 @@ class BootstrapButtonExtensionTest extends \PHPUnit\Framework\TestCase
             $this->extension->buttonLinkFunction($options),
             '->buttonFunction() returns the HTML code for the given button.'
         );
-    }
-
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension::getName()
-     */
-    public function testGetName()
-    {
-        $this->assertEquals('braincrafted_bootstrap_button', $this->extension->getName());
     }
 }

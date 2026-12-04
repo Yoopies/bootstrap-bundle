@@ -43,7 +43,7 @@ class PathUtil
 
         foreach ($from as $depth => $dir) {
             // find first non-matching dir
-            if ($dir === $to[$depth]) {
+            if ($dir === ($to[$depth] ?? null)) {
                 // ignore this directory
                 array_shift($relPath);
             } else {

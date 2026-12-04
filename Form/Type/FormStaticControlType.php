@@ -8,7 +8,6 @@ namespace Braincrafted\Bundle\BootstrapBundle\Form\Type;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
 
 /**
  * FormStaticControlType
@@ -39,8 +38,7 @@ class FormStaticControlType extends AbstractType
      */
     public function getParent(): ?string
     {
-        // map old class to new one using LegacyFormHelper
-        return LegacyFormHelper::getType('text');
+        return TextType::class;
     }
 
     /**

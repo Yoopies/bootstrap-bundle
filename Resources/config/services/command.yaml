@@ -1,0 +1,21 @@
+services:
+    braincrafted_bootstrap.command.generate:
+        class: Braincrafted\Bundle\BootstrapBundle\Command\GenerateCommand
+        arguments:
+            - '@twig'
+            - '%braincrafted_bootstrap.customize%'
+            - '%braincrafted_bootstrap.css_preprocessor%'
+            - '%braincrafted_bootstrap.assets_dir%'
+        tags:
+            - { name: console.command, command: 'braincrafted:bootstrap:generate' }
+
+    braincrafted_bootstrap.command.install:
+        class: Braincrafted\Bundle\BootstrapBundle\Command\InstallCommand
+        arguments:
+            - '%braincrafted_bootstrap.icon_prefix%'
+            - '%braincrafted_bootstrap.fontawesome_dir%'
+            - '%braincrafted_bootstrap.assets_dir%'
+            - '%braincrafted_bootstrap.css_preprocessor%'
+            - '%braincrafted_bootstrap.fonts_dir%'
+        tags:
+            - { name: console.command, command: 'braincrafted:bootstrap:install' }

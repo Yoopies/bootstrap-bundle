@@ -13,8 +13,6 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
 
-use Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration;
-
 /**
  * BraincraftedBootstrapExtension
  *
@@ -27,14 +25,11 @@ use Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration
  */
 class BraincraftedBootstrapExtension extends Extension implements PrependExtensionInterface
 {
-    /** @var string */
-    protected $formTemplate = '@BraincraftedBootstrap/Form/bootstrap.html.twig';
+    protected string $formTemplate = '@BraincraftedBootstrap/Form/bootstrap.html.twig';
 
-    /** @var string */
-    protected $menuTemplate = '@BraincraftedBootstrap/Menu/bootstrap.html.twig';
+    protected string $menuTemplate = '@BraincraftedBootstrap/Menu/bootstrap.html.twig';
 
-    /** @var string */
-    protected $paginationTemplate = '@BraincraftedBootstrap/Pagination/bootstrap.html.twig';
+    protected string $paginationTemplate = '@BraincraftedBootstrap/Pagination/bootstrap.html.twig';
 
     /**
      * {@inheritDoc}
@@ -53,10 +48,9 @@ class BraincraftedBootstrapExtension extends Extension implements PrependExtensi
         $loader->load('services/form.yaml');
         $loader->load('services/twig.yaml');
         $loader->load('services/session.yaml');
+        $loader->load('services/command.yaml');
 
-        if (true === isset($config['customize'])) {
-            $container->setParameter('braincrafted_bootstrap.customize', $config['customize']);
-        }
+        $container->setParameter('braincrafted_bootstrap.customize', $config['customize']);
         $container->setParameter('braincrafted_bootstrap.assets_dir', $config['assets_dir']);
         $container->setParameter('braincrafted_bootstrap.fontawesome_dir', $config['fontawesome_dir']);
         $container->setParameter('braincrafted_bootstrap.fonts_dir', $config['fonts_dir']);
@@ -110,11 +104,11 @@ class BraincraftedBootstrapExtension extends Extension implements PrependExtensi
     }
 
     /**
-     * @param array $config
+     * @param array<string, mixed> $config
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    protected function processSassConfiguration(array $config)
+    protected function processSassConfiguration(array $config): array
     {
         // changed from css_preprocessor to css_preprocessor for 3.0
         if (in_array($config['css_preprocessor'], array('sass', 'scssphp'))) {
@@ -136,9 +130,8 @@ class BraincraftedBootstrapExtension extends Extension implements PrependExtensi
      * @param ContainerBuilder $container The service container
      * @param array            $config    The bundle configuration
      *
-     * @return void
      */
-    protected function configureAsseticBundle(ContainerBuilder $container, array $config)
+    protected function configureAsseticBundle(ContainerBuilder $container, array $config): void
     {
         foreach (array_keys($container->getExtensions()) as $name) {
             switch ($name) {
@@ -156,9 +149,8 @@ class BraincraftedBootstrapExtension extends Extension implements PrependExtensi
     /**
      * @param ContainerBuilder $container The service container
      *
-     * @return void
      */
-    protected function configureTwigBundle(ContainerBuilder $container)
+    protected function configureTwigBundle(ContainerBuilder $container): void
     {
         foreach (array_keys($container->getExtensions()) as $name) {
             switch ($name) {
@@ -175,9 +167,8 @@ class BraincraftedBootstrapExtension extends Extension implements PrependExtensi
     /**
      * @param ContainerBuilder $container The service container
      *
-     * @return void
      */
-    protected function configureKnpMenuBundle(ContainerBuilder $container)
+    protected function configureKnpMenuBundle(ContainerBuilder $container): void
     {
         foreach (array_keys($container->getExtensions()) as $name) {
             switch ($name) {
@@ -194,9 +185,8 @@ class BraincraftedBootstrapExtension extends Extension implements PrependExtensi
     /**
      * @param ContainerBuilder $container The service container
      *
-     * @return void
      */
-    protected function configureKnpPaginatorBundle(ContainerBuilder $container)
+    protected function configureKnpPaginatorBundle(ContainerBuilder $container): void
     {
         foreach (array_keys($container->getExtensions()) as $name) {
             switch ($name) {

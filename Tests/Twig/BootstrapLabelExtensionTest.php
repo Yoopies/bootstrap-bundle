@@ -7,6 +7,9 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Twig;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension;
 
 /**
@@ -24,9 +27,9 @@ use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension;
  * @copyright  2012-2013 Florian Eckerstorfer
  * @license    http://opensource.org/licenses/MIT The MIT License
  * @link       http://bootstrap.braincrafted.com Bootstrap for Symfony2
- * @group      unit
  */
-class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class BootstrapLabelExtensionTest extends TestCase
 {
     /** @var BootstrapLabelExtension */
     private $extension;
@@ -34,22 +37,16 @@ class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function setUp()
+    protected function setUp(): void
     {
         $this->extension = new BootstrapLabelExtension();
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::getFunctions()
-     */
     public function testGetFunctions()
     {
         $this->assertCount(6, $this->extension->getFunctions());
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::labelFunction
-     */
     public function testLabelFunction()
     {
         $this->assertEquals(
@@ -64,9 +61,6 @@ class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::labelSuccessFunction
-     */
     public function testLabelSuccessFunction()
     {
         $this->assertEquals(
@@ -75,9 +69,6 @@ class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::labelWarningFunction
-     */
     public function testLabelWarningFunction()
     {
         $this->assertEquals(
@@ -86,9 +77,6 @@ class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::labelDangerFunction
-     */
     public function testLabelDangerFunction()
     {
         $this->assertEquals(
@@ -97,9 +85,6 @@ class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::labelInfoFunction
-     */
     public function testLabelInfoFunction()
     {
         $this->assertEquals(
@@ -108,22 +93,11 @@ class BootstrapLabelExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::labelPrimaryFunction
-     */
     public function testLabelPrimaryFunction()
     {
         $this->assertEquals(
             '<span class="label label-primary">Foobar</span>',
             $this->extension->labelPrimaryFunction('Foobar')
         );
-    }
-
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension::getName()
-     */
-    public function testGetName()
-    {
-        $this->assertEquals('braincrafted_bootstrap_label', $this->extension->getName());
     }
 }

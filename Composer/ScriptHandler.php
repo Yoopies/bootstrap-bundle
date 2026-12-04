@@ -27,10 +27,7 @@ use Composer\Script\Event;
  */
 class ScriptHandler
 {
-    /**
-     * @param CommandEvent $event
-     */
-    public static function install(Event $event)
+    public static function install(Event $event): void
     {
         $options = self::getOptions($event);
         $consolePathOptionsKey = array_key_exists('symfony-bin-dir', $options) ? 'symfony-bin-dir' : 'symfony-app-dir';
@@ -52,7 +49,7 @@ class ScriptHandler
         static::executeCommand($event, $consolePath, 'braincrafted:bootstrap:install', $options['process-timeout']);
     }
 
-    protected static function executeCommand(Event $event, $consolePath, $cmd, $timeout = 300)
+    protected static function executeCommand(Event $event, string $consolePath, string $cmd, int $timeout = 300): void
     {
         $php = escapeshellarg(self::getPhp(false));
         $console = escapeshellarg($consolePath.'/console');
@@ -60,7 +57,7 @@ class ScriptHandler
             $console .= ' --ansi';
         }
 
-        $process = new Process($php.' '.$console.' '.$cmd, null, null, null, $timeout);
+        $process = Process::fromShellCommandline($php.' '.$console.' '.$cmd, null, null, null, $timeout);
         $process->run(function ($type, $buffer) {
             echo $buffer;
         });
@@ -71,7 +68,7 @@ class ScriptHandler
         }
     }
 
-    protected static function getOptions(Event $event)
+    protected static function getOptions(Event $event): array
     {
         $options = array_merge(array(
             'symfony-app-dir' => 'app',
@@ -86,7 +83,7 @@ class ScriptHandler
         return $options;
     }
 
-    protected static function getPhp($includeArgs = true)
+    protected static function getPhp(bool $includeArgs = true): string
     {
         $phpFinder = new PhpExecutableFinder;
         if (!$phpPath = $phpFinder->find($includeArgs)) {

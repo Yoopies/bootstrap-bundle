@@ -1,40 +1,62 @@
 {
-    "name":         "shaygan/bootstrap-bundle",
-    "description":  "BraincraftedBootstrapBundle integrates Bootstrap into Symfony2 by providing templates, Twig extensions, services and commands.",
-    "keywords":     ["bootstrap"],
-    "type":         "symfony-bundle",
-    "license":      "MIT",
-    "authors":     [
+    "name": "yoopies/bootstrap-bundle",
+    "description": "BraincraftedBootstrapBundle integrates Bootstrap into Symfony by providing templates, Twig extensions, services and commands.",
+    "keywords": [
+        "bootstrap"
+    ],
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "authors": [
         {
-            "name":     "Florian Eckerstorfer",
-            "email":    "florian@eckerstorfer.co",
+            "name": "Florian Eckerstorfer",
+            "email": "florian@eckerstorfer.co",
             "homepage": "http://florian.ec"
         }
     ],
-    "require":      {
-        "php":                      ">=8.1",
-        "symfony/framework-bundle": "^4.0|^5.0|^6.0|^7.0|^8.0",
-        "symfony/twig-bundle":      "^4.0|^5.0|^6.0|^7.0|^8.0",
-        "symfony/form":             "^4.0|^5.0|^6.0|^7.0|^8.0",
-        "symfony/console":          "^4.0|^5.0|^6.0|^7.0|^8.0",
-        "symfony/finder":           "^4.0|^5.0|^6.0|^7.0|^8.0",
-        "twig/twig":                "^3.0"
+    "require": {
+        "php": ">=8.4",
+        "symfony/config": "^6.4|^7.0|^8.0",
+        "symfony/console": "^6.4|^7.0|^8.0",
+        "symfony/dependency-injection": "^6.4|^7.0|^8.0",
+        "symfony/filesystem": "^6.4|^7.0|^8.0",
+        "symfony/finder": "^6.4|^7.0|^8.0",
+        "symfony/form": "^6.4|^7.0|^8.0",
+        "symfony/framework-bundle": "^6.4|^7.0|^8.0",
+        "symfony/http-foundation": "^6.4|^7.0|^8.0",
+        "symfony/http-kernel": "^6.4|^7.0|^8.0",
+        "symfony/options-resolver": "^6.4|^7.0|^8.0",
+        "symfony/twig-bridge": "^6.4|^7.0|^8.0",
+        "symfony/twig-bundle": "^6.4|^7.0|^8.0",
+        "symfony/yaml": "^6.4|^7.0|^8.0",
+        "twig/twig": "^3.13"
     },
     "require-dev": {
-        "symfony/assetic-bundle":       "^4.0|^5.0|^6.0|^7.0",
-        "knplabs/knp-menu":             "~2.0@alpha",
-        "knplabs/knp-menu-bundle":      "~2.0@alpha",
-        "knplabs/knp-paginator-bundle": "dev-master",
-        "phpunit/phpunit":              "~4.8",
-        "mockery/mockery":              "~0.9"
+        "phpunit/phpunit": "^12.0",
+        "mockery/mockery": "^1.6.12",
+        "symfony/process": "^6.4|^7.0|^8.0"
     },
-    "suggest":      {
+    "suggest": {
         "knplabs/knp-paginator-bundle": "BraincraftedBootstrapBundle styles the pagination provided by KnpPaginatorBundle.",
-        "knplabs/knp-menu":             "Required to use KnpMenuBundle.",
-        "knplabs/knp-menu-bundle":      "BraincraftedBootstrapBundle styles the menus provided by KnpMenuBundle.",
-        "twbs/bootstrap":               "Twitter Bootstrap provides the assets (images, CSS and JS)"
+        "knplabs/knp-menu": "Required to use KnpMenuBundle.",
+        "knplabs/knp-menu-bundle": "BraincraftedBootstrapBundle styles the menus provided by KnpMenuBundle.",
+        "twbs/bootstrap": "Twitter Bootstrap provides the assets (images, CSS and JS)",
+        "symfony/process": "Required to use the Composer ScriptHandler.",
+        "symfony/asset": "Required by the layout.html.twig template (asset() function)."
     },
     "autoload": {
-        "psr-4": { "Braincrafted\\Bundle\\BootstrapBundle\\": "" }
+        "psr-4": {
+            "Braincrafted\\Bundle\\BootstrapBundle\\": ""
+        },
+        "exclude-from-classmap": [
+            "/Tests/"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Braincrafted\\Bundle\\BootstrapBundle\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
     }
 }

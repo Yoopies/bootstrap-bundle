@@ -5,4 +5,6 @@ services:
     braincrafted_bootstrap.flash:
         class: '%braincrafted_bootstrap.flash.class%'
         arguments:
-            - '@session'
+            - '@request_stack'
+
+    Braincrafted\Bundle\BootstrapBundle\Session\FlashMessage: '@braincrafted_bootstrap.flash'

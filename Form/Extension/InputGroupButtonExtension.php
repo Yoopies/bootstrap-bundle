@@ -2,15 +2,12 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Form\Extension;
 
-use phpDocumentor\Reflection\Utils;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\ButtonBuilder;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
 
 /**
  * Class InputGroupButtonExtension
@@ -29,18 +26,7 @@ class InputGroupButtonExtension extends AbstractTypeExtension
     /**
      * @var array
      */
-    protected $buttons = array();
-
-    /**
-     * Returns the name of the type being extended.
-     *
-     * @return string The name of the type being extended
-     */
-    public function getExtendedType()
-    {
-        // map old class to new one using LegacyFormHelper
-        return LegacyFormHelper::getType('text');
-    }
+    protected array $buttons = [];
 
     /**
      * {@inheritdoc}
@@ -103,7 +89,7 @@ class InputGroupButtonExtension extends AbstractTypeExtension
      *
      * @return ButtonBuilder
      */
-    protected function addButton(FormBuilderInterface $builder, $config)
+    protected function addButton(FormBuilderInterface $builder, array $config): FormBuilderInterface
     {
 
         $options = (isset($config['options']))? $config['options'] : array();
@@ -118,7 +104,7 @@ class InputGroupButtonExtension extends AbstractTypeExtension
      * @param FormBuilderInterface $form
      * @param string               $position
      */
-    protected function storeButton(ButtonBuilder $buttonBuilder, FormBuilderInterface $form, $position)
+    protected function storeButton(ButtonBuilder $buttonBuilder, FormBuilderInterface $form, string $position): void
     {
 
         if (!isset($this->buttons[$form->getName()])) {

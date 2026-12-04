@@ -2,78 +2,75 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\FormView;
+
 use \Mockery as m;
 
 use Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType;
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
 
 /**
  * MoneyTypeTest
- *
- * @group unit
  */
-class MoneyTypeTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class MoneyTypeTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /** @var MoneyType */
     private $type;
 
-    public function setUp()
+    protected function setUp(): void
     {
         $this->type = new MoneyType;
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::buildView()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::getPattern()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::parsePatternMatches()
-     */
-    public function testBuildViewLeftSide()
+    public function testBuildViewLeftSide(): void
     {
-        $view = m::mock('Symfony\Component\Form\FormView');
+        $view = new FormView();
         $form = m::mock('Symfony\Component\Form\FormInterface');
 
-        $this->type->buildView($view, $form, array('currency' => 'EUR'));
-    }
-
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::buildView()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::getPattern()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::parsePatternMatches()
-     */
-    public function testBuildViewRightSide()
-    {
-        /*
-         * If the intl extension is not loaded this will throw an test error,
-         * even with the symfony provided intl component, as this php replacement
-         * layer can only handle 'en':
-         * http://symfony.com/doc/current/components/intl.html
-         */
-        if(extension_loaded('intl')) {
-            $view = m::mock('Symfony\Component\Form\FormView');
-            $form = m::mock('Symfony\Component\Form\FormInterface');
-
-            $default = \Locale::getDefault();
-            \Locale::setDefault('fr-CA');
+        $default = \Locale::getDefault();
+        \Locale::setDefault('en');
+        try {
             $this->type->buildView($view, $form, array('currency' => 'EUR'));
+        } finally {
             \Locale::setDefault($default);
         }
+
+        $this->assertSame('{{ tag_start }}€{{ tag_end }} {{ widget }}', $view->vars['money_pattern']);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::buildView()
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::getPattern()
-     */
-    public function testGetPatternEmpty()
+    #[RequiresPhpExtension('intl')]
+    public function testBuildViewRightSide(): void
     {
-        $view = m::mock('Symfony\Component\Form\FormView');
+        $view = new FormView();
+        $form = m::mock('Symfony\Component\Form\FormInterface');
+
+        $default = \Locale::getDefault();
+        \Locale::setDefault('fr-CA');
+        try {
+            $this->type->buildView($view, $form, array('currency' => 'EUR'));
+        } finally {
+            \Locale::setDefault($default);
+        }
+
+        $this->assertSame('{{ widget }} {{ tag_start }}€{{ tag_end }}', $view->vars['money_pattern']);
+    }
+
+    public function testGetPatternEmpty(): void
+    {
+        $view = new FormView();
         $form = m::mock('Symfony\Component\Form\FormInterface');
 
         $this->type->buildView($view, $form, array('currency' => null));
+
+        $this->assertSame('{{ widget }}', $view->vars['money_pattern']);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Type\MoneyType::getBlockPrefix()
-     */
     public function testGetBlockPrefix()
     {
         $this->assertEquals('money', $this->type->getBlockPrefix());

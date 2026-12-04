@@ -8,16 +8,12 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Command;
 
+use Braincrafted\Bundle\BootstrapBundle\Util\PathUtil;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-
-use Braincrafted\Bundle\BootstrapBundle\Util\PathUtil;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
-use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Kernel;
+use Twig\Environment;
 
 /**
  * GenerateCommand
@@ -29,51 +25,36 @@ use Symfony\Component\HttpKernel\Kernel;
  * @license    http://opensource.org/licenses/MIT The MIT License
  * @link       http://bootstrap.braincrafted.com BraincraftedBootstrapBundle
  */
-class GenerateCommand extends Command implements ContainerAwareInterface
+#[AsCommand(name: 'braincrafted:bootstrap:generate', description: 'Generates a custom bootstrap.less')]
+class GenerateCommand extends Command
 {
-    use ContainerAwareTrait;
-
-    /** @var PathUtil */
-    private $pathUtil;
+    private readonly PathUtil $pathUtil;
 
     /**
-     * {@inheritDoc}
+     * @param array<string, mixed> $customize Value of the "braincrafted_bootstrap.customize" parameter
      */
-    public function __construct($name = null)
-    {
-        $this->pathUtil = new PathUtil;
+    public function __construct(
+        private readonly Environment $twig,
+        private readonly array $customize,
+        private readonly string $cssPreprocessor,
+        private readonly string $assetsDir,
+    ) {
+        $this->pathUtil = new PathUtil();
 
-        parent::__construct($name);
+        parent::__construct();
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @codeCoverageIgnore
-     */
-    protected function configure(): void
-    {
-        $this
-            ->setName('braincrafted:bootstrap:generate')
-            ->setDescription('Generates a custom bootstrap.less')
-        ;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $config = $this->getContainer()->getParameter('braincrafted_bootstrap.customize');
+        $config = $this->customize;
 
-        if (false === isset($config['variables_file']) || null === $config['variables_file']) {
+        if (!isset($config['variables_file'])) {
             $output->writeln('<error>Found no custom variables.less file.</error>');
 
             return Command::FAILURE;
         }
 
-        $filter = $this->getContainer()->getParameter('braincrafted_bootstrap.css_preprocessor');
-        if ('less' !== $filter && 'lessphp' !== $filter) {
+        if ('less' !== $this->cssPreprocessor && 'lessphp' !== $this->cssPreprocessor) {
             $output->writeln(
                 '<error>Bundle must be configured with "less" or "lessphp" to generated bootstrap.less</error>'
             );
@@ -88,16 +69,10 @@ class GenerateCommand extends Command implements ContainerAwareInterface
         return Command::SUCCESS;
     }
 
-    protected function getContainer(): ContainerInterface
-    {
-        if (null === $this->container) {
-            throw new \LogicException('The container has not been set.');
-        }
-
-        return $this->container;
-    }
-
-    protected function executeGenerateBootstrap(array $config)
+    /**
+     * @param array<string, mixed> $config
+     */
+    protected function executeGenerateBootstrap(array $config): void
     {
         // In the template for bootstrap.less we need the path where Bootstraps .less files are stored and the path
         // to the variables.less file.
@@ -105,7 +80,7 @@ class GenerateCommand extends Command implements ContainerAwareInterface
 
         $lessDir = $this->pathUtil->getRelativePath(
             dirname($config['bootstrap_output']),
-            $this->getContainer()->getParameter('braincrafted_bootstrap.assets_dir')
+            $this->assetsDir
         );
         $variablesDir = $this->pathUtil->getRelativePath(
             dirname($config['bootstrap_output']),
@@ -118,20 +93,13 @@ class GenerateCommand extends Command implements ContainerAwareInterface
             basename($config['variables_file'])
         );
 
-        $container = $this->getContainer();
-
-        if (Kernel::VERSION_ID >= 20500 && Kernel::VERSION_ID < 30000) {
-            $container->enterScope('request');
-            $container->set('request', new Request(), 'request');
-        }
-
         // We can now use Twig to render the bootstrap.less file and save it
-        $content = $container->get('twig')->render(
+        $content = $this->twig->render(
             $config['bootstrap_template'],
-            array(
+            [
                 'variables_file' => $variablesFile,
-                'assets_dir'     => $lessDir
-            )
+                'assets_dir'     => $lessDir,
+            ]
         );
         file_put_contents($config['bootstrap_output'], $content);
     }

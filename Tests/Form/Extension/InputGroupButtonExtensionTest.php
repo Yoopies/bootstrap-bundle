@@ -1,24 +1,27 @@
 <?php
 
-
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\Form\Extension;
 
-use Braincrafted\Bundle\BootstrapBundle\Util\LegacyFormHelper;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
+
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use \Mockery as m;
 use Braincrafted\Bundle\BootstrapBundle\Form\Extension\InputGroupButtonExtension;
 use Symfony\Component\Form\FormView;
 
-class InputGroupButtonExtensionTest extends \PHPUnit\Framework\TestCase
+class InputGroupButtonExtensionTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
      * @var InputGroupButtonExtension
      */
     private $extension;
 
-    /**
-     *
-     */
-    public function setUp()
+    protected function setUp(): void
     {
         $this->extension = new InputGroupButtonExtension();
     }
@@ -26,22 +29,22 @@ class InputGroupButtonExtensionTest extends \PHPUnit\Framework\TestCase
     public function testBuildView()
     {
 
-        // map old class to new one using LegacyFormHelper
         $optionsBoth = array(
             'attr' => array(
                 'input_group' => array(
-                    'button_prepend' => array('name' => 'prepend', 'type' => LegacyFormHelper::getType('submit'), 'options' => array()),
-                    'button_append' => array('name' => 'append', 'type' => LegacyFormHelper::getType('submit'), 'options' => array())
+                    'button_prepend' => array('name' => 'prepend', 'type' => SubmitType::class, 'options' => array()),
+                    'button_append' => array('name' => 'append', 'type' => SubmitType::class, 'options' => array())
                 )
             ),
         );
 
-
         $buttonPrepend = m::mock('Symfony\Component\Form\Button');
-        $buttonPrepend->shouldReceive('createView')->andReturn('prepend');
+        $prependView = new FormView();
+        $buttonPrepend->shouldReceive('createView')->andReturn($prependView);
 
         $buttonAppend = m::mock('Symfony\Component\Form\Button');
-        $buttonAppend->shouldReceive('createView')->andReturn('append');
+        $appendView = new FormView();
+        $buttonAppend->shouldReceive('createView')->andReturn($appendView);
 
         $buttonBuilderPrepend = m::mock('Symfony\Component\Form\ButtonBuilder');
         $buttonBuilderPrepend->shouldReceive('getForm')->andReturn($buttonPrepend);
@@ -64,14 +67,11 @@ class InputGroupButtonExtensionTest extends \PHPUnit\Framework\TestCase
 
         $this->assertArrayHasKey('input_group_button_prepend', $view->vars);
         $this->assertArrayHasKey('input_group_button_append', $view->vars);
-        $this->assertEquals('prepend', $view->vars['input_group_button_prepend']);
-        $this->assertEquals('append', $view->vars['input_group_button_append']);
+        $this->assertSame($prependView, $view->vars['input_group_button_prepend']);
+        $this->assertSame($appendView, $view->vars['input_group_button_append']);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Extension\InputGroupButtonExtension::buildForm()
-     * @dataProvider provideForform
-     */
+    #[DataProvider('provideForform')]
     public function testBuildForm($options)
     {
         $button = m::mock('\Symfony\Component\Form\ButtonBuilder');
@@ -79,26 +79,31 @@ class InputGroupButtonExtensionTest extends \PHPUnit\Framework\TestCase
         $builder = m::mock('Symfony\Component\Form\FormBuilderInterface');
         $builder->shouldReceive('getName')->andReturn('input_name');
 
-        // map old class to new one using LegacyFormHelper
         if (isset($options['attr']['input_group']['button_prepend'])) {
-            $builder->shouldReceive('create')->with('prepend', LegacyFormHelper::getType('submit'), array())->andReturn($button)->once();
+            $builder->shouldReceive('create')->with('prepend', SubmitType::class, array())->andReturn($button)->once();
         }
 
         if (isset($options['attr']['input_group']['button_append'])) {
-            $builder->shouldReceive('create')->with('append', LegacyFormHelper::getType('submit'), array())->andReturn($button)->once();
+            $builder->shouldReceive('create')->with('append', SubmitType::class, array())->andReturn($button)->once();
         }
 
         $this->extension->buildForm($builder, $options);
+
+        $view = new FormView();
+        $form = m::mock('Symfony\Component\Form\FormInterface');
+        $form->shouldReceive('getName')->andReturn('other_input');
+        $this->extension->buildView($view, $form, $options);
+        $this->assertArrayNotHasKey('input_group_button_prepend', $view->vars);
     }
 
-    public function provideForForm()
+    public static function provideForform(): array
     {
 
         $optionsBoth = array(
             'attr' => array(
                 'input_group' => array(
-                    'button_prepend' => array('name' => 'prepend', 'type' => LegacyFormHelper::getType('submit'), 'options' => array()),
-                    'button_append' => array('name' => 'append', 'type' => LegacyFormHelper::getType('submit'), 'options' => array())
+                    'button_prepend' => array('name' => 'prepend', 'type' => SubmitType::class, 'options' => array()),
+                    'button_append' => array('name' => 'append', 'type' => SubmitType::class, 'options' => array())
                 )
             ),
         );
@@ -106,7 +111,7 @@ class InputGroupButtonExtensionTest extends \PHPUnit\Framework\TestCase
         $optionsOne = array(
             'attr' => array(
                 'input_group' => array(
-                    'button_append' => array('name' => 'append', 'type' => LegacyFormHelper::getType('submit'), 'options' => array())
+                    'button_append' => array('name' => 'append', 'type' => SubmitType::class, 'options' => array())
                 )
             ),
         );
@@ -126,11 +131,8 @@ class InputGroupButtonExtensionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\Form\Extension\InputGroupButtonExtension::getExtendedType()
-     */
-    public function testGetExtendedType()
+    public function testGetExtendedTypes()
     {
-        $this->assertEquals(LegacyFormHelper::getType('text'), $this->extension->getExtendedType());
+        $this->assertSame([TextType::class], InputGroupButtonExtension::getExtendedTypes());
     }
 }

@@ -1,26 +1,29 @@
 <?php
 
+namespace Braincrafted\Bundle\BootstrapBundle\Tests\Twig;
+
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapBadgeExtension;
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapButtonExtension;
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapFormExtension;
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapIconExtension;
 use Braincrafted\Bundle\BootstrapBundle\Twig\BootstrapLabelExtension;
+use Twig\Test\IntegrationTestCase;
 
-class Project_Tests_IntegrationTest extends Twig_Test_IntegrationTestCase
+class IntegrationTest extends IntegrationTestCase
 {
-    public function getExtensions()
+    protected function getExtensions(): array
     {
-        return array(
+        return [
             new BootstrapBadgeExtension(),
-            new BootstrapButtonExtension(new BootstrapIconExtension("fa")),
+            new BootstrapButtonExtension(new BootstrapIconExtension('fa')),
             new BootstrapFormExtension(),
-            new BootstrapIconExtension("fa"),
+            new BootstrapIconExtension('fa'),
             new BootstrapLabelExtension(),
-        );
+        ];
     }
 
-    public function getFixturesDir()
+    protected static function getFixturesDirectory(): string
     {
-        return dirname(__FILE__).'/Fixtures/';
+        return __DIR__.'/Fixtures/';
     }
 }

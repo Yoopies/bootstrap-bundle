@@ -2,29 +2,27 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Tests\DependencyInjection;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
 use Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration;
 
 /**
  * AsseticConfigurationTest
- *
- * @group unit
  */
-class AsseticConfigurationTest extends \PHPUnit\Framework\TestCase
+#[Group('unit')]
+class AsseticConfigurationTest extends TestCase
 {
-    public function setUp()
+    private AsseticConfiguration $asseticConfig;
+
+    protected function setUp(): void
     {
         $this->asseticConfig = new AsseticConfiguration;
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::build()
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::buildCssWithLess()
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::buildJs()
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::buildJquery()
-     */
-    public function testBuild()
+    public function testBuild(): void
     {
-        $this->asseticConfig->build(array(
+        $output = $this->asseticConfig->build(array(
             'css_preprocessor'   => 'less',
             'assets_dir'    => './assets',
             'output_dir'    => './web',
@@ -35,22 +33,25 @@ class AsseticConfigurationTest extends \PHPUnit\Framework\TestCase
             ),
             'icon_prefix'   => 'glyphicon'
         ));
+
+        $this->assertSame(['./assets/bootstrap.less', dirname(__DIR__, 2).'/DependencyInjection/../Resources/less/form.less'], $output['bootstrap_css']['inputs']);
+        $this->assertSame(['less'], $output['bootstrap_css']['filters']);
+        $this->assertSame('./web/css/bootstrap.css', $output['bootstrap_css']['output']);
+        $this->assertSame('./web/js/bootstrap.js', $output['bootstrap_js']['output']);
+        $this->assertSame(['./assets/jquery.js'], $output['jquery']['inputs']);
     }
 
-    /**
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::build()
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::buildCssWithoutLess()
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::buildJs()
-     * @covers Braincrafted\Bundle\BootstrapBundle\DependencyInjection\AsseticConfiguration::buildJquery()
-     */
-    public function testBuildWithoutLess()
+    public function testBuildWithoutLess(): void
     {
-        $this->asseticConfig->build(array(
+        $output = $this->asseticConfig->build(array(
             'css_preprocessor'   => 'none',
             'assets_dir'    => './assets',
             'output_dir'    => './web',
             'jquery_path'   => './assets/jquery.js',
             'icon_prefix'   => 'glyphicon'
         ));
+
+        $this->assertSame(['./assets/dist/css/bootstrap.css'], $output['bootstrap_css']['inputs']);
+        $this->assertSame(['cssrewrite'], $output['bootstrap_css']['filters']);
     }
 }
