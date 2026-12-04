@@ -11,7 +11,7 @@
 {% from _self import attributes as attributes %}
 
 {% block compressed_root %}
-{% apply spaceless %}
+{% apply bootstrap_spaceless %}
 {{ block('root') }}
 {% endapply %}
 {% endblock %}
@@ -72,7 +72,7 @@
 {% endblock %}
 
 {% block dropdownList %}
-{% apply spaceless %}
+{% apply bootstrap_spaceless %}
     {% if item.hasChildren and options.depth is not same as (0) and ((item.extras.dropdown is not defined and item.displayChildren is same as (true) or item.extras.dropdown is defined and item.extras.dropdown is same as (true) and item.displayChildren is same as (true))) %}
         {% set listAttributes = listAttributes|merge({'class': (listAttributes.class|default('') ~ ' dropdown-menu')|trim}) %}
         <ul{{ attributes(listAttributes) }}>
@@ -83,7 +83,7 @@
 {% endblock dropdownList %}
 
 {% block listList %}
-{% apply spaceless %}
+{% apply bootstrap_spaceless %}
     {% if item.hasChildren and options.depth is not same as (0) and item.displayChildren %}
         <ul{{ attributes(listAttributes) }}>
             {{ block('children') }}
@@ -173,7 +173,7 @@
 {% block linkElement %}<a href="{{ item.uri }}"{{ attributes(item.linkAttributes) }}>{{ block('label') }}</a>{% endblock %}
 
 {% block dropdownElement %}
-{% apply spaceless %}
+{% apply bootstrap_spaceless %}
     {% set labelAttributes = item.labelAttributes %}
     {% set labelAttributes = labelAttributes|merge({'class': (labelAttributes.class|default('') ~ ' dropdown-toggle')|trim}) %}
     {% set labelAttributes = labelAttributes|merge({'data-toggle': 'dropdown'}) %}
@@ -182,7 +182,7 @@
 {% endblock dropdownElement %}
 
 {% block dividerElement %}
-{% apply spaceless %}
+{% apply bootstrap_spaceless %}
 {% endapply %}
 {% endblock dividerElement %}
 

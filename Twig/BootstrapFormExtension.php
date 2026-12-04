@@ -6,6 +6,7 @@
 
 namespace Braincrafted\Bundle\BootstrapBundle\Twig;
 
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
 
@@ -40,6 +41,26 @@ class BootstrapFormExtension extends AbstractExtension
 
     /** @var array */
     private $settingsStack = array();
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getFilters(): array
+    {
+        return array(
+            new TwigFilter('bootstrap_spaceless', array($this, 'spaceless'), array('is_safe' => array('html'))),
+        );
+    }
+
+    /**
+     * Removes whitespaces between HTML tags.
+     *
+     * Replacement for the core Twig "spaceless" filter, deprecated since Twig 3.12.
+     */
+    public function spaceless(?string $content): string
+    {
+        return trim(preg_replace('/>\s+</', '><', $content ?? ''));
+    }
 
     /**
      * {@inheritdoc}
